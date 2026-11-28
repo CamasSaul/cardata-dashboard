@@ -211,6 +211,20 @@ export async function getModelSummary(make: string, model: string): Promise<Mode
 // ---------------------------------------------------------------------------
 // Price regression vs model year
 // ---------------------------------------------------------------------------
+/** Raw individual listings (year, price) for scatter plots; only non-null. */
+export async function getModelPricePoints(make: string, model: string): Promise<{ Anio: number; Precio: number }[]> {
+  const rows = await query<{ anio: number; precio: number }>(
+    `SELECT year::int AS anio, price::float8 AS precio
+     FROM cars
+     WHERE ${MAKE_MATCH} AND lower(model) = lower($2)
+       AND year IS NOT NULL AND price IS NOT NULL
+     ORDER BY year ASC`,
+    [make, model]
+  );
+  return rows.map((r) => ({ Anio: Number(r.anio), Precio: Number(r.precio) }));
+}
+
+
 
 export type RegressionPoint = {
   anio: number;

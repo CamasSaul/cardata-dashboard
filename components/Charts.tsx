@@ -7,6 +7,7 @@ import {
   DonutChart,
   Legend,
   LineChart,
+  ScatterChart,
   type ValueFormatter,
 } from "@/components/ui";
 import { formatMXNCompact, formatInt } from "@/lib/format";
@@ -205,6 +206,40 @@ export function RegressionChart({
       yAxisWidth={70}
       showLegend
       connectNulls
+    />
+  );
+}
+
+
+// ---------------------------------------------------------------------------
+// Scatter plot (año vs precio) para regresión
+// ---------------------------------------------------------------------------
+
+export function RegressionScatter({
+  data,
+  x = "Anio",
+  y = "Precio",
+  category = "serie",
+  className,
+}: {
+  data: Record<string, string | number>[];
+  x?: string;
+  y?: string;
+  category?: string;
+  className?: string;
+}) {
+  return (
+    <ScatterChart
+      className={className ?? "mt-4 h-72"}
+      data={data}
+      x={x}
+      y={y}
+      category={category}
+      colors={["blue", "rose"]}
+      valueFormatter={{ x: intFormatter, y: moneyFormatter }}
+      yAxisWidth={70}
+      showLegend={false}
+      showOpacity
     />
   );
 }

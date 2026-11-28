@@ -17,12 +17,13 @@ import {
   getPresenceByState,
   getModelSummary,
   getPriceRegression,
+  getModelPricePoints,
   type BrandSummary,
   type ModelSummary,
   type Regression,
 } from "@/lib/analysis";
 import { formatMXN, formatInt, formatKm, formatPercent } from "@/lib/format";
-import { CategoryDonut, CategoryBarChart, RegressionChart } from "@/components/Charts";
+import { CategoryDonut, CategoryBarChart, RegressionScatter } from "@/components/Charts";
 import MexicoChoropleth from "@/components/MexicoChoropleth";
 import AnalysisSelectors from "@/components/AnalysisSelectors";
 
@@ -202,11 +203,11 @@ async function BrandSection({ make }: { make: string }) {
           <Grid numItemsSm={1} numItemsLg={2} className="mt-4 gap-4">
             <div>
               <Text className="mb-1 text-xs text-tremor-content-subtle">Lista</Text>
-              <CategoryBarChart data={presence} category="name" value="value" layout="horizontal" className="h-80" />
+              <CategoryBarChart data={presence} category="name" value="value" layout="horizontal" className="h-[420px]" />
             </div>
             <div>
               <Text className="mb-1 text-xs text-tremor-content-subtle">Mapa de la República</Text>
-              <MexicoChoropleth data={presence} valueLabel="autos" />
+              <MexicoChoropleth data={presence} valueLabel="autos" height={420} />
             </div>
           </Grid>
         ) : (
@@ -225,12 +226,14 @@ async function ModelSection({ make, model }: { make: string; model: string }) {
   let summary: ModelSummary | null = null;
   let presence: Awaited<ReturnType<typeof getPresenceByState>> = [];
   let regression: Regression | null = null;
+  let rawPoints: { Anio: number; Precio: number }[] = [];
 
   try {
-    [summary, presence, regression] = await Promise.all([
+    [summary, presence, regression, rawPoints] = await Promise.all([
       getModelSummary(make, model),
       getPresenceByState(make, model),
       getPriceRegression(make, model),
+      getModelPricePoints(make, model),
     ]);
   } catch (err) {
     return (
@@ -248,11 +251,7 @@ async function ModelSection({ make, model }: { make: string; model: string }) {
     );
   }
 
-  const regData = (regression?.points ?? []).map((p) => ({
-    Anio: String(p.anio),
-    Precio: p.precio,
-    Regresión: p.regresion,
-  }));
+  const scatterData = rawPoints.map((p) => ({ Anio: p.Anio, Precio: p.Precio, serie: "Precio" }));
 
   return (
     <section className="mt-8 space-y-4">
@@ -279,26 +278,6 @@ async function ModelSection({ make, model }: { make: string; model: string }) {
         </Card>
       </Grid>
 
-      {/* Presencia en estados */}
-      <Card>
-        <Title>Presencia en estados</Title>
-        <Text>Autos de {summary.make} {summary.model} por estado de México</Text>
-        {presence.length ? (
-          <Grid numItemsSm={1} numItemsLg={2} className="mt-4 gap-4">
-            <div>
-              <Text className="mb-1 text-xs text-tremor-content-subtle">Lista</Text>
-              <CategoryBarChart data={presence} category="name" value="value" layout="horizontal" className="h-72" />
-            </div>
-            <div>
-              <Text className="mb-1 text-xs text-tremor-content-subtle">Mapa de la República</Text>
-              <MexicoChoropleth data={presence} valueLabel="autos" />
-            </div>
-          </Grid>
-        ) : (
-          <Text className="mt-4">No se pudo inferir estado de México para este modelo.</Text>
-        )}
-      </Card>
-
       {/* Regresión de precio según año del modelo */}
       <Card>
         <Title>Regresión de precio según año del modelo</Title>
@@ -318,13 +297,33 @@ async function ModelSection({ make, model }: { make: string; model: string }) {
                 años {regression.x_min ?? "—"}–{regression.x_max ?? "—"}
               </Badge>
             </div>
-            <RegressionChart data={regData} index="Anio" categories={["Precio", "Regresión"]} />
+            <RegressionScatter data={scatterData} x="Anio" y="Precio" category="serie" />
           </>
         ) : (
           <Callout className="mt-4" color="amber" title="Regresión no disponible">
             Se necesitan al menos 2 autos con precio y año, y variación en el año, para ajustar la regresión.
             {regression ? ` (n=${formatInt(regression.n)})` : ""}
           </Callout>
+        )}
+      </Card>
+
+      {/* Presencia en estados */}
+      <Card>
+        <Title>Presencia en estados</Title>
+        <Text>Autos de {summary.make} {summary.model} por estado de México</Text>
+        {presence.length ? (
+          <Grid numItemsSm={1} numItemsLg={2} className="mt-4 gap-4">
+            <div>
+              <Text className="mb-1 text-xs text-tremor-content-subtle">Lista</Text>
+              <CategoryBarChart data={presence} category="name" value="value" layout="horizontal" className="h-[420px]" />
+            </div>
+            <div>
+              <Text className="mb-1 text-xs text-tremor-content-subtle">Mapa de la República</Text>
+              <MexicoChoropleth data={presence} valueLabel="autos" height={420} />
+            </div>
+          </Grid>
+        ) : (
+          <Text className="mt-4">No se pudo inferir estado de México para este modelo.</Text>
         )}
       </Card>
     </section>
