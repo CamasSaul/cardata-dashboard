@@ -240,6 +240,8 @@ export function RegressionScatter({
       yAxisWidth={70}
       showLegend={false}
       showOpacity
+      autoMinXValue
+      allowDecimals={false}
     />
   );
 }

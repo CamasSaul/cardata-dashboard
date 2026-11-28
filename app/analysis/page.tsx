@@ -207,7 +207,7 @@ async function BrandSection({ make }: { make: string }) {
             </div>
             <div>
               <Text className="mb-1 text-xs text-tremor-content-subtle">Mapa de la República</Text>
-              <MexicoChoropleth data={presence} valueLabel="autos" height={420} />
+              <MexicoChoropleth data={presence} valueLabel="autos" height={380} />
             </div>
           </Grid>
         ) : (
@@ -319,7 +319,7 @@ async function ModelSection({ make, model }: { make: string; model: string }) {
             </div>
             <div>
               <Text className="mb-1 text-xs text-tremor-content-subtle">Mapa de la República</Text>
-              <MexicoChoropleth data={presence} valueLabel="autos" height={420} />
+              <MexicoChoropleth data={presence} valueLabel="autos" height={380} />
             </div>
           </Grid>
         ) : (
