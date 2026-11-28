@@ -1,101 +1,179 @@
-import Image from "next/image";
+import {
+  Card,
+  Grid,
+  Title,
+  Text,
+  Metric,
+  BadgeDelta,
+  Flex,
+  Callout,
+} from "@/components/ui";
+import { RiDatabase2Line } from "@remixicon/react";
+import { isDbConfigured } from "@/lib/db";
+import {
+  getCarKpis,
+  getTopMakes,
+  getPriceByMake,
+  getListingsByYear,
+  getListingsOverTime,
+  getPriceHistogram,
+  getMexicanStatesCovered,
+} from "@/lib/cars";
+import { formatMXN, formatInt, formatKm, formatDateTime } from "@/lib/format";
+import {
+  CategoryBarChart,
+  CategoryDonut,
+  MoneyBarChart,
+  TimeAreaChart,
+} from "@/components/Charts";
 
-export default function Home() {
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
+
+export default async function OverviewPage() {
+  if (!isDbConfigured()) {
+    return <DbNotConfigured />;
+  }
+
+  let data;
+  try {
+    const [
+      kpis,
+      topMakes,
+      priceByMake,
+      listingsByYear,
+      overTime,
+      priceHistogram,
+      statesCovered,
+    ] = await Promise.all([
+      getCarKpis(),
+      getTopMakes(10),
+      getPriceByMake(10),
+      getListingsByYear(),
+      getListingsOverTime(),
+      getPriceHistogram(8),
+      getMexicanStatesCovered(),
+    ]);
+    data = {
+      kpis,
+      topMakes,
+      priceByMake,
+      listingsByYear,
+      overTime,
+      priceHistogram,
+      statesCovered,
+    };
+  } catch (err) {
+    return <DbError message={err instanceof Error ? err.message : String(err)} />;
+  }
+
+  const { kpis, statesCovered } = data;
+
+  const yearSeries = data.listingsByYear.map((y) => ({
+    Anio: String(y.anio),
+    Anuncios: y.total,
+    "Con precio": y.con_precio,
+  }));
+
+  const overTimeSeries = data.overTime.map((d) => ({
+    Dia: d.dia,
+    Anuncios: d.total,
+  }));
+
   return (
-    <div className="grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20 font-[family-name:var(--font-geist-sans)]">
-      <main className="flex flex-col gap-8 row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="https://nextjs.org/icons/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="list-inside list-decimal text-sm text-center sm:text-left font-[family-name:var(--font-geist-mono)]">
-          <li className="mb-2">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] px-1 py-0.5 rounded font-semibold">
-              app/page.tsx
-            </code>
-            .
-          </li>
-          <li>Save and see your changes instantly.</li>
-        </ol>
-
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="https://nextjs.org/icons/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:min-w-44"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+    <>
+      <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <Title className="text-tremor-content-strong">Resumen del inventario</Title>
+          <Text>Todo lo que hay en la base de datos Neon, en vivo.</Text>
         </div>
-      </main>
-      <footer className="row-start-3 flex gap-6 flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="https://nextjs.org/icons/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="https://nextjs.org/icons/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="https://nextjs.org/icons/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
-    </div>
+        <Flex className="w-fit gap-2" justifyContent="end">
+          <RiDatabase2Line className="h-4 w-4 text-tremor-content-subtle" />
+          <Text className="text-xs">
+            Actualizado: {formatDateTime(kpis.ultima_actualizacion)}
+          </Text>
+        </Flex>
+      </div>
+
+      {/* KPIs */}
+      <Grid numItemsSm={2} numItemsLg={4} className="mt-6 gap-4">
+        <Card>
+          <Text>Total de autos</Text>
+          <Metric>{formatInt(kpis.total)}</Metric>
+          <Flex className="mt-2" justifyContent="start">
+            <BadgeDelta deltaType="increase">+{formatInt(kpis.nuevos_24h)} en 24h</BadgeDelta>
+          </Flex>
+        </Card>
+        <Card>
+          <Text>Precio mediano</Text>
+          <Metric>{formatMXN(kpis.precio_mediana)}</Metric>
+          <Text className="mt-2">Promedio: {formatMXN(kpis.precio_promedio)}</Text>
+        </Card>
+        <Card>
+          <Text>Estados de México</Text>
+          <Metric>{formatInt(statesCovered.length)}</Metric>
+          <Text className="mt-2">
+            con datos · de 32
+            {statesCovered.length > 0 ? ` · ${statesCovered.slice(0, 3).join(", ")}…` : ""}
+          </Text>
+        </Card>
+        <Card>
+          <Text>Marcas / Modelos</Text>
+          <Metric>
+            {formatInt(kpis.marcas)} / {formatInt(kpis.modelos)}
+          </Metric>
+          <Text className="mt-2">Km promedio: {formatKm(kpis.km_promedio)}</Text>
+        </Card>
+      </Grid>
+
+      {/* Charts */}
+      <Grid numItemsSm={1} numItemsLg={2} className="mt-6 gap-4">
+        <Card>
+          <Title>Autos por marca</Title>
+          <Text>Top 10 por cantidad</Text>
+          <CategoryDonut data={data.topMakes} variant="donut" showLegend />
+        </Card>
+        <Card>
+          <Title>Precio mediano por marca</Title>
+          <Text>Top 10 por volumen · MXN</Text>
+          <MoneyBarChart data={data.priceByMake} />
+        </Card>
+        <Card>
+          <Title>Distribución de precios</Title>
+          <Text>Histograma vertical robusto (P1–P99) · MXN</Text>
+          <CategoryBarChart data={data.priceHistogram} category="rango" value="total" layout="horizontal" />
+        </Card>
+        <Card>
+          <Title>Autos por año del modelo</Title>
+          <CategoryBarChart data={yearSeries} category="Anio" value="Anuncios" layout="vertical" />
+        </Card>
+      </Grid>
+
+      <Card className="mt-6">
+        <Title>Anuncios agregados a la base de datos</Title>
+        <Text>Por día de created_at</Text>
+        <TimeAreaChart data={overTimeSeries} index="Dia" categories={["Anuncios"]} />
+      </Card>
+
+    </>
+  );
+}
+
+function DbNotConfigured() {
+  return (
+    <Callout title="Base de datos no configurada" color="rose">
+      Define <code>DATABASE_URL</code> o las variables <code>NEON_HOST</code>,{" "}
+      <code>NEON_PORT</code>, <code>NEON_DB</code>, <code>NEON_USER</code> y{" "}
+      <code>NEON_PASSWORD</code>. En producción (Vercel) cárgalas en las
+      variables de entorno del proyecto.
+    </Callout>
+  );
+}
+
+function DbError({ message }: { message: string }) {
+  return (
+    <Callout title="No se pudo conectar a la base de datos" color="rose">
+      {message}
+    </Callout>
   );
 }
