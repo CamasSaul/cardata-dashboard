@@ -23,6 +23,7 @@ import {
 } from "@/lib/analysis";
 import { formatMXN, formatInt, formatKm, formatPercent } from "@/lib/format";
 import { CategoryDonut, CategoryBarChart, RegressionChart } from "@/components/Charts";
+import MexicoChoropleth from "@/components/MexicoChoropleth";
 import AnalysisSelectors from "@/components/AnalysisSelectors";
 
 export const dynamic = "force-dynamic";
@@ -198,7 +199,16 @@ async function BrandSection({ make }: { make: string }) {
         <Title>Presencia en los diferentes estados</Title>
         <Text>Autos de {summary.make} por estado de México (inferido de ubicación)</Text>
         {presence.length ? (
-          <CategoryBarChart data={presence} category="name" value="value" layout="horizontal" className="mt-4 h-80" />
+          <Grid numItemsSm={1} numItemsLg={2} className="mt-4 gap-4">
+            <div>
+              <Text className="mb-1 text-xs text-tremor-content-subtle">Lista</Text>
+              <CategoryBarChart data={presence} category="name" value="value" layout="horizontal" className="h-80" />
+            </div>
+            <div>
+              <Text className="mb-1 text-xs text-tremor-content-subtle">Mapa de la República</Text>
+              <MexicoChoropleth data={presence} valueLabel="autos" />
+            </div>
+          </Grid>
         ) : (
           <Text className="mt-4">No se pudo inferir estado de México para esta marca.</Text>
         )}
@@ -274,7 +284,16 @@ async function ModelSection({ make, model }: { make: string; model: string }) {
         <Title>Presencia en estados</Title>
         <Text>Autos de {summary.make} {summary.model} por estado de México</Text>
         {presence.length ? (
-          <CategoryBarChart data={presence} category="name" value="value" layout="horizontal" className="mt-4 h-72" />
+          <Grid numItemsSm={1} numItemsLg={2} className="mt-4 gap-4">
+            <div>
+              <Text className="mb-1 text-xs text-tremor-content-subtle">Lista</Text>
+              <CategoryBarChart data={presence} category="name" value="value" layout="horizontal" className="h-72" />
+            </div>
+            <div>
+              <Text className="mb-1 text-xs text-tremor-content-subtle">Mapa de la República</Text>
+              <MexicoChoropleth data={presence} valueLabel="autos" />
+            </div>
+          </Grid>
         ) : (
           <Text className="mt-4">No se pudo inferir estado de México para este modelo.</Text>
         )}
