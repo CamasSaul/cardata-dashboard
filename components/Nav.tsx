@@ -22,7 +22,7 @@ export default function Nav() {
           <RiDatabase2Line className="h-6 w-6 text-tremor-brand" />
           <Title className="text-tremor-content-strong">CardataScraper</Title>
           <span className="hidden text-sm text-tremor-content-subtle sm:inline">
-            · Análisis Neon
+            · Análisis Dashboard
           </span>
         </Link>
         <nav className="flex items-center gap-1">

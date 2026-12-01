@@ -84,7 +84,7 @@ export default async function OverviewPage() {
     <>
       <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <Title className="text-tremor-content-strong">Resumen del inventario</Title>
+          <Title className="text-tremor-content-strong">Resumen de los datos.</Title>
           <Text>Todo lo que hay en la base de datos Neon, en vivo.</Text>
         </div>
         <Flex className="w-fit gap-2" justifyContent="end">
@@ -113,7 +113,7 @@ export default async function OverviewPage() {
           <Text>Estados de México</Text>
           <Metric>{formatInt(statesCovered.length)}</Metric>
           <Text className="mt-2">
-            con datos · de 32
+            con datos de
             {statesCovered.length > 0 ? ` · ${statesCovered.slice(0, 3).join(", ")}…` : ""}
           </Text>
         </Card>
